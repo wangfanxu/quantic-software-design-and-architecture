@@ -1,0 +1,131 @@
+@startuml Refactored_Design_Sequence_Diagram
+title Refactored Design - Parking a Vehicle Sequence Diagram (Behavioral UML)
+
+actor User
+participant "ParkingLotGUI\n<<Observer>>" as GUI
+participant "ParkingLotManager\n<<Singleton>>" as Manager
+participant "VehicleFactory\n<<Factory>>" as Factory
+participant "ParkingLotLevel" as Level
+participant "Vehicle" as V
+
+User -> GUI: Click "Park Car" button
+activate GUI
+
+note right of GUI
+  Proper encapsulation:
+  - Instance variables
+  - Validation methods
+  - Error handling
+end note
+
+GUI -> GUI: park_vehicle()
+GUI -> GUI: Validate inputs\n(registration, make,\nmodel, color)
+
+alt Invalid input
+    GUI -> GUI: Show error message
+    GUI --> User: Error dialog
+else Valid input
+    GUI -> GUI: Get checkbox values\n(is_electric, is_motorcycle)
+    
+    GUI -> Manager: park_vehicle(reg, make,\nmodel, color, is_electric,\nis_motorcycle, level)
+    activate Manager
+    
+    note right of Manager
+      SINGLETON PATTERN:
+      Single instance manages
+      all parking operations
+    end note
+    
+    Manager -> Factory: create_vehicle_from_params\n(reg, make, model, color,\nis_electric, is_motorcycle)
+    activate Factory
+    
+    note right of Factory
+      FACTORY PATTERN:
+      Centralizes vehicle
+      creation logic
+    end note
+    
+    Factory -> Factory: Determine vehicle type\n(electric_car, car,\nelectric_bike, motorcycle)
+    Factory -> Factory: create_vehicle(type, ...)
+    Factory -> Factory: Get vehicle class from registry
+    
+    create V
+    Factory -> V: new Vehicle(reg, make,\nmodel, color)
+    activate V
+    V --> Factory: vehicle instance
+    deactivate V
+    
+    Factory --> Manager: vehicle
+    deactivate Factory
+    
+    Manager -> Manager: Find available level\n(iterate through levels)
+    
+    Manager -> Level: park_vehicle(vehicle)
+    activate Level
+    
+    alt is ElectricVehicle
+        Level -> Level: find_empty_ev_slot()
+        
+        alt Found empty EV slot
+            Level -> Level: ev_slots[index] = vehicle
+            Level --> Manager: slot_number
+        else No EV slots available
+            Level --> Manager: None
+        end
+        
+    else is Regular Vehicle
+        Level -> Level: find_empty_regular_slot()
+        
+        alt Found empty slot
+            Level -> Level: regular_slots[index] = vehicle
+            Level --> Manager: slot_number
+        else No slots available
+            Level --> Manager: None
+        end
+    end
+    
+    deactivate Level
+    
+    alt vehicle parked successfully
+        Manager -> Manager: _notify_observers\n('vehicle_parked', data)
+        
+        loop for each observer
+            Manager -> GUI: update('vehicle_parked', data)
+            note right of GUI
+              OBSERVER PATTERN:
+              UI receives notifications
+              Decoupled from business logic
+            end note
+        end
+        
+        Manager --> GUI: (level_number, slot_number)
+        deactivate Manager
+        
+        GUI -> GUI: _write_output\n("Allocated to Level X, Slot Y")
+        GUI -> GUI: _clear_vehicle_form()
+        GUI --> User: Success message displayed
+        
+    else parking failed
+        Manager --> GUI: None
+        deactivate Manager
+        
+        GUI -> GUI: Show error dialog\n("Parking lot full")
+        GUI --> User: Error dialog
+    end
+end
+
+deactivate GUI
+
+note left of Manager
+  KEY IMPROVEMENTS:
+  ✓ Separated concerns (MVC)
+  ✓ Factory creates vehicles
+  ✓ Strategy used for searches
+  ✓ Observer notifies UI
+  ✓ Proper error handling
+  ✓ Clean code flow
+  ✓ No global variables
+  ✓ Type-safe operations
+end note
+
+@enduml

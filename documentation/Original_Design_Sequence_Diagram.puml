@@ -1,0 +1,92 @@
+@startuml Original_Design_Sequence_Diagram
+title Original Design - Parking a Vehicle Sequence Diagram (Behavioral UML)
+
+actor User
+participant "GUI\n(tkinter)" as GUI
+participant "ParkingLot" as PL
+participant "Vehicle/\nElectricVehicle" as V
+
+User -> GUI: Click "Park Car" button
+activate GUI
+
+note right of GUI
+  Global variables used for state:
+  - make_value
+  - model_value
+  - color_value
+  - reg_value
+  - ev_car_value
+  - ev_motor_value
+end note
+
+GUI -> GUI: Get values from\nglobal tk variables
+GUI -> PL: parkCar()
+activate PL
+
+PL -> PL: park(reg, make, model,\ncolor, ev, motor)
+
+alt is Electric Vehicle
+    PL -> PL: Check evCapacity
+    
+    alt has EV capacity
+        PL -> PL: getEmptyEvSlot()
+        PL -> PL: Create vehicle instance\n(directly in method)
+        
+        alt is motorcycle
+            create V
+            PL -> V: ElectricBike(reg, make,\nmodel, color)
+        else is car
+            create V
+            PL -> V: ElectricCar(reg, make,\nmodel, color)
+        end
+        
+        PL -> PL: evSlots[slotid] = vehicle
+        PL -> PL: Update counters
+        PL --> GUI: return slotid
+    else no EV capacity
+        PL --> GUI: return -1
+    end
+    
+else is Regular Vehicle
+    PL -> PL: Check capacity
+    
+    alt has capacity
+        PL -> PL: getEmptySlot()
+        PL -> PL: Create vehicle instance\n(directly in method)
+        
+        alt is motorcycle
+            create V
+            PL -> V: Motorcycle(reg, make,\nmodel, color)
+        else is car
+            create V
+            PL -> V: Car(reg, make,\nmodel, color)
+        end
+        
+        PL -> PL: slots[slotid] = vehicle
+        PL -> PL: Update counters
+        PL --> GUI: return slotid
+    else no capacity
+        PL --> GUI: return -1
+    end
+end
+
+deactivate PL
+
+alt result == -1
+    GUI -> GUI: Insert "parking full"\nmessage to tfield
+else result > 0
+    GUI -> GUI: Insert "Allocated slot"\nmessage to tfield
+end
+
+deactivate GUI
+
+note left of PL
+  ISSUES:
+  - Business logic mixed with UI
+  - No factory for vehicle creation
+  - Tight coupling
+  - Code duplication
+  - No error handling
+end note
+
+@enduml

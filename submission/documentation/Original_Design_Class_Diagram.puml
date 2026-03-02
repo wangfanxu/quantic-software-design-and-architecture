@@ -1,0 +1,131 @@
+@startuml Original_Design_Class_Diagram
+title Original Design - Class Diagram (Structural UML)
+
+' Original Vehicle Classes
+class Vehicle {
+  +color: str
+  +regnum: str
+  +make: str
+  +model: str
+  --
+  +__init__(regnum, make, model, color)
+  +getMake(): str
+  +getModel(): str
+  +getColor(): str
+  +getRegNum(): str
+}
+
+class Car {
+  +__init__(regnum, make, model, color)
+  +getType(): str
+}
+
+class Truck {
+  +__init__(regnum, make, model, color)
+  +getType(): str
+}
+
+class Motorcycle {
+  +__init__(regnum, make, model, color)
+  +getType(): str
+}
+
+class Bus {
+  +__init__(regnum, make, model, color)
+  +getType(): str
+}
+
+' Original Electric Vehicle Classes
+class ElectricVehicle {
+  +color: str
+  +regnum: str
+  +make: str
+  +model: str
+  +charge: int
+  --
+  +__init__(regnum, make, model, color)
+  +getMake(): str
+  +getModel(): str
+  +getColor(): str
+  +getRegNum(): str
+  +setCharge(charge): void
+  +getCharge(): int
+}
+
+class ElectricCar {
+  +__init__(regnum, make, model, color)
+  +getType(): str
+}
+
+class ElectricBike {
+  +__init__(regnum, make, model, color)
+  +getType(): str
+}
+
+' Parking Lot Class
+class ParkingLot {
+  +capacity: int
+  +evCapacity: int
+  +level: int
+  +slotid: int
+  +slotEvId: int
+  +numOfOccupiedSlots: int
+  +numOfOccupiedEvSlots: int
+  +slots: list
+  +evSlots: list
+  --
+  +__init__()
+  +createParkingLot(capacity, evcapacity, level): int
+  +getEmptySlot(): int
+  +getEmptyEvSlot(): int
+  +getEmptyLevel(): int
+  +park(regnum, make, model, color, ev, motor): int
+  +leave(slotid, ev): bool
+  +edit(slotid, regnum, make, model, color, ev): bool
+  +status(): void
+  +chargeStatus(): void
+  +getRegNumFromColor(color): list
+  +getSlotNumFromRegNum(regnum): int
+  +getSlotNumFromColor(color): list
+  +getSlotNumFromMake(make): list
+  +getSlotNumFromModel(model): list
+  +getRegNumFromColorEv(color): list
+  +getSlotNumFromRegNumEv(regnum): int
+  +getSlotNumFromColorEv(color): list
+  +getSlotNumFromMakeEv(make): list
+  +getSlotNumFromModelEv(model): list
+  +slotNumByReg(): void
+  +slotNumByColor(): void
+  +regNumByColor(): void
+  +makeLot(): void
+  +parkCar(): void
+  +removeCar(): void
+}
+
+note top of ParkingLot
+  ANTI-PATTERNS IDENTIFIED:
+  - Mixed UI and business logic
+  - No separation of concerns
+  - Code duplication in EV methods
+  - Magic numbers (-1 for empty)
+  - Global variables for UI state
+end note
+
+' Relationships
+Vehicle <|-- Car
+Vehicle <|-- Truck
+Vehicle <|-- Motorcycle
+Vehicle <|-- Bus
+
+ElectricVehicle <|-- ElectricCar : broken inheritance
+ElectricVehicle <|-- ElectricBike : broken inheritance
+
+ParkingLot ..> Vehicle : manages
+ParkingLot ..> ElectricVehicle : manages
+
+note bottom of ElectricCar
+  ISSUE: Does not properly inherit
+  from ElectricVehicle base class
+end note
+
+@enduml

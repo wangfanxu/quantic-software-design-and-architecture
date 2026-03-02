@@ -1,0 +1,252 @@
+@startuml Refactored_Design_Class_Diagram
+title Refactored Design - Class Diagram (Structural UML)
+
+' Abstract Base Classes
+abstract class Vehicle {
+  - _registration_number: str
+  - _make: str
+  - _model: str
+  - _color: str
+  --
+  +__init__(registration_number, make, model, color)
+  +{abstract} get_type(): str
+  +{abstract} get_size(): int
+  +<<property>> registration_number: str
+  +<<property>> make: str
+  +<<property>> model: str
+  +<<property>> color: str
+  +__str__(): str
+}
+
+abstract class ElectricVehicle {
+  - _charge_level: int
+  +FULL_CHARGE: int = 100
+  +EMPTY_CHARGE: int = 0
+  --
+  +__init__(registration_number, make, model, color)
+  +<<property>> charge_level: int
+  +is_fully_charged(): bool
+  +needs_charging(threshold): bool
+}
+
+' Concrete Vehicle Classes
+class Car {
+  +get_type(): str
+  +get_size(): int
+}
+
+class Motorcycle {
+  +get_type(): str
+  +get_size(): int
+}
+
+class Truck {
+  +get_type(): str
+  +get_size(): int
+}
+
+class Bus {
+  +get_type(): str
+  +get_size(): int
+}
+
+class ElectricCar {
+  +get_type(): str
+  +get_size(): int
+}
+
+class ElectricBike {
+  +get_type(): str
+  +get_size(): int
+}
+
+' Factory Pattern
+class VehicleFactory <<Factory Pattern>> {
+  - {static} _vehicle_types: Dict
+  --
+  + {static} create_vehicle(vehicle_type, reg, make, model, color): Vehicle
+  + {static} create_vehicle_from_params(...): Vehicle
+  + {static} register_vehicle_type(type_name, vehicle_class): void
+  + {static} get_available_types(): list
+}
+
+note top of VehicleFactory
+  FACTORY PATTERN:
+  Centralizes vehicle creation
+  Decouples instantiation logic
+  Easily extensible
+end note
+
+' Strategy Pattern for Search
+abstract class SearchStrategy <<Strategy Pattern>> {
+  +{abstract} search(vehicles, search_value): List[int]
+}
+
+class SearchByColor {
+  +search(vehicles, search_value): List[int]
+}
+
+class SearchByRegistration {
+  +search(vehicles, search_value): List[int]
+}
+
+class SearchByMake {
+  +search(vehicles, search_value): List[int]
+}
+
+class SearchByModel {
+  +search(vehicles, search_value): List[int]
+}
+
+class VehicleSearchContext <<Strategy Pattern>> {
+  - _strategy: SearchStrategy
+  --
+  +__init__(strategy)
+  +<<property>> strategy: SearchStrategy
+  +execute_search(vehicles, search_value): List[int]
+  +get_registration_numbers(...): List[str]
+}
+
+note top of SearchStrategy
+  STRATEGY PATTERN:
+  Eliminates code duplication
+  Flexible search algorithms
+  Open/Closed Principle
+end note
+
+' Core Business Logic
+class ParkingLotLevel {
+  +level_number: int
+  +regular_capacity: int
+  +ev_capacity: int
+  - _regular_slots: List[Vehicle]
+  - _ev_slots: List[ElectricVehicle]
+  - _search_context: VehicleSearchContext
+  +EMPTY_SLOT = None
+  --
+  +__init__(level_number, regular_capacity, ev_capacity)
+  +get_occupied_regular_count(): int
+  +get_occupied_ev_count(): int
+  +get_available_regular_count(): int
+  +get_available_ev_count(): int
+  +is_empty(): bool
+  +find_empty_regular_slot(): Optional[int]
+  +find_empty_ev_slot(): Optional[int]
+  +park_vehicle(vehicle): Optional[int]
+  +remove_vehicle(slot_number, is_ev): bool
+  +search_vehicles(search_type, search_value, is_ev): List[int]
+  +get_registration_numbers_by_color(color, is_ev): List[str]
+}
+
+class ParkingLotManager <<Singleton Pattern>> {
+  - {static} _instance: ParkingLotManager
+  - {static} _lock: Lock
+  - _initialized: bool
+  - _levels: List[ParkingLotLevel]
+  - _observers: List[ParkingLotObserver]
+  - _vehicle_factory: VehicleFactory
+  --
+  +__new__(): ParkingLotManager
+  +__init__()
+  +reset_instance(): void
+  +create_parking_lot(level, regular_cap, ev_cap): bool
+  +park_vehicle(...): Optional[Tuple[int, int]]
+  +remove_vehicle(level, slot, is_ev): bool
+  +get_all_parked_vehicles(): List[Dict]
+  +search_vehicles(search_type, search_value): Dict
+  +attach_observer(observer): void
+  +detach_observer(observer): void
+  - _notify_observers(event_type, data): void
+  - _get_level(level_number): Optional[ParkingLotLevel]
+}
+
+note top of ParkingLotManager
+  SINGLETON PATTERN:
+  Ensures single instance
+  Thread-safe implementation
+  Global access point
+end note
+
+' Observer Pattern
+interface ParkingLotObserver <<Observer Pattern>> {
+  +update(event_type, data): void
+}
+
+class ParkingLotGUI {
+  - parking_manager: ParkingLotManager
+  - root: tk.Tk
+  - output_field: tk.Text
+  - <various UI variables>
+  --
+  +__init__()
+  - _configure_window(): void
+  - _init_variables(): void
+  - _create_widgets(): void
+  - _write_output(message): void
+  +create_parking_lot(): void
+  +park_vehicle(): void
+  +remove_vehicle(): void
+  +search_by_registration(): void
+  +search_by_color(): void
+  +show_parking_status(): void
+  +show_charge_status(): void
+  +update(event_type, data): void
+  +run(): void
+}
+
+note top of ParkingLotGUI
+  OBSERVER PATTERN + MVC:
+  - Separates UI from business logic
+  - Implements Observer interface
+  - Clean architecture
+end note
+
+' Relationships - Inheritance
+Vehicle <|-- Car
+Vehicle <|-- Motorcycle
+Vehicle <|-- Truck
+Vehicle <|-- Bus
+
+Vehicle <|-- ElectricVehicle
+ElectricVehicle <|-- ElectricCar
+ElectricVehicle <|-- ElectricBike
+
+SearchStrategy <|-- SearchByColor
+SearchStrategy <|-- SearchByRegistration
+SearchStrategy <|-- SearchByMake
+SearchStrategy <|-- SearchByModel
+
+ParkingLotObserver <|.. ParkingLotGUI : implements
+
+' Relationships - Composition and Dependencies
+VehicleFactory ..> Vehicle : creates
+VehicleFactory ..> ElectricVehicle : creates
+
+VehicleSearchContext o-- SearchStrategy : uses
+
+ParkingLotLevel o-- Vehicle : contains
+ParkingLotLevel o-- ElectricVehicle : contains
+ParkingLotLevel *-- VehicleSearchContext : uses
+
+ParkingLotManager o-- ParkingLotLevel : manages
+ParkingLotManager o-- ParkingLotObserver : notifies
+ParkingLotManager *-- VehicleFactory : uses
+
+ParkingLotGUI o-- ParkingLotManager : uses
+
+' Design Patterns Summary
+note bottom of ParkingLotGUI
+  KEY IMPROVEMENTS:
+  ✓ Factory Pattern for object creation
+  ✓ Singleton Pattern for manager
+  ✓ Strategy Pattern for search
+  ✓ Observer Pattern for UI updates
+  ✓ Proper inheritance hierarchy
+  ✓ Separation of concerns (MVC)
+  ✓ No code duplication
+  ✓ Thread-safe implementation
+  ✓ Comprehensive documentation
+  ✓ Type hints and validation
+end note
+
+@enduml

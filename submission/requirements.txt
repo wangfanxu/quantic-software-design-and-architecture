@@ -1,0 +1,31 @@
+# Python dependencies for EasyParkPlus Parking Management System
+# Software Design & Architecture Project
+
+# Core dependencies (Python standard library is sufficient for the main application)
+# No external dependencies required for basic functionality
+
+# Optional: For generating UML diagrams from PlantUML files
+# plantuml==0.3.0
+
+# Optional: For enhanced testing
+# pytest==7.4.0
+# pytest-cov==4.1.0
+
+# Optional: For code quality checks
+# pylint==2.17.0
+# mypy==1.4.0
+# black==23.7.0
+
+# Optional: For documentation generation
+# sphinx==7.0.0
+# sphinx-rtd-theme==1.2.0
+
+# Note: The refactored application uses only Python 3.8+ standard library:
+# - tkinter (usually included with Python)
+# - abc (Abstract Base Classes)
+# - typing (Type hints)
+# - threading (For thread-safe Singleton)
+# - unittest (For testing)
+#
+# To install optional dependencies:
+# pip install -r requirements.txt
